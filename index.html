@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abstract Paint by Numbers</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        .game-title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .settings-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #ddd;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            align-items: end;
+        }
+
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .setting-group label {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .setting-group select,
+        .setting-group input {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .setting-group select:focus,
+        .setting-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .accessibility-options {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border: 1px solid #dee2e6;
+        }
+
+        .accessibility-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #495057;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .game-content {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .canvas-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .canvas-container {
+            position: relative;
+            border: 3px solid #333;
+            border-radius: 10px;
+            background: white;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            max-width: 700px;
+            overflow: hidden;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            overflow: auto;
+            max-height: 600px;
+            max-width: 100%;
+        }
+
+        #paintCanvas {
+            display: block;
+            cursor: crosshair;
+        }
+
+        .zoom-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+        }
+
+        .zoom-btn {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .zoom-btn:hover {
+            background: #f8f9fa;
+            transform: scale(1.05);
+        }
+
+        .zoom-level {
+            font-weight: bold;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 320px;
+        }
+
+        .palette {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #ddd;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .palette h3 {
+            margin-bottom: 15px;
+            color: #333;
+            text-align: center;
+            font-size: 1.2em;
+        }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .color-btn {
+            width: 90px;
+            height: 70px;
+            border: 3px solid #333;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+
+        .color-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .color-btn.selected {
+            border-color: #FFD700;
+            border-width: 4px;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+        }
+
+        .tools-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #ddd;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .tool-btn {
+            padding: 12px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .tool-btn:hover {
+            background: #f8f9fa;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .tool-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .game-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #2196F3, #1976D2);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #f44336, #d32f2f);
+            color: white;
+        }
+
+        .btn-download {
+            background: linear-gradient(45deg, #FF9800, #F57C00);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .achievements {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+        }
+
+        .achievement {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .achievement.unlocked {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            animation: achievementUnlock 0.5s ease-out;
+        }
+
+        .achievement.locked {
+            background: #f8f9fa;
+            color: #6c757d;
+        }
+
+        @keyframes achievementUnlock {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .progress {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.2em;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background: #ddd;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 10px;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            width: 0%;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .game-mode {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            margin-bottom: 15px;
+        }
+
+        .mode-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 8px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            margin-top: 10px;
+        }
+
+        .completion-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .completion-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            animation: completionPop 0.5s ease-out;
+        }
+
+        @keyframes completionPop {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .celebration {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .section-highlight {
+            animation: sectionComplete 1s ease-out;
+        }
+
+        @keyframes sectionComplete {
+            0% { background: rgba(255, 215, 0, 0.8); }
+            100% { background: transparent; }
+        }
+
+        @media (max-width: 768px) {
+            .game-content {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .game-title {
+                font-size: 2em;
+            }
+            
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                min-width: auto;
+                width: 100%;
+                max-width: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="game-title">🎨 Abstract Paint by Numbers</h1>
+        
+        <div class="settings-panel">
+            <div class="settings-grid">
+                <div class="setting-group">
+                    <label for="canvasSize">Canvas Size:</label>
+                    <select id="canvasSize">
+                        <option value="small">Small (300x300)</option>
+                        <option value="medium" selected>Medium (400x400)</option>
+                        <option value="large">Large (500x500)</option>
+                        <option value="xlarge">Extra Large (600x600)</option>
+                    </select>
+                </div>
+                
+                <div class="setting-group">
+                    <label for="gridComplexity">Grid Complexity:</label>
+                    <select id="gridComplexity">
+                        <option value="simple">Simple (12x12)</option>
+                        <option value="easy">Easy (15x15)</option>
+                        <option value="medium" selected>Medium (18x18)</option>
+                        <option value="hard">Hard (22x22)</option>
+                        <option value="complex">Complex (25x25)</option>
+                        <option value="expert">Expert (30x30)</option>
+                    </select>
+                </div>
+                
+                <div class="setting-group">
+                    <label for="artStyle">Abstract Style:</label>
+                    <select id="artStyle">
+                        <option value="geometric">Geometric Shapes</option>
+                        <option value="organic" selected>Organic Flow</option>
+                        <option value="waves">Wave Patterns</option>
+                        <option value="spiral">Spiral Design</option>
+                        <option value="mandala">Mandala Style</option>
+                        <option value="noise">Noise Pattern</option>
+                    </select>
+                </div>
+                
+                <div class="setting-group">
+                    <label for="artworkName">Artwork Name:</label>
+                    <input type="text" id="artworkName" value="Abstract Creation" placeholder="Name your artwork">
+                </div>
+            </div>
+            
+            <div class="accessibility-options">
+                <div class="accessibility-title">🎯 Accessibility Options</div>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="colorBlindMode">
+                        <label for="colorBlindMode">Color-blind friendly</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="highContrast">
+                        <label for="highContrast">High contrast numbers</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="soundEffects" checked>
+                        <label for="soundEffects">Sound effects</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="autoSave" checked>
+                        <label for="autoSave">Auto-save progress</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="game-content">
+            <div class="canvas-section">
+                <div class="canvas-container">
+                    <div class="canvas-wrapper" id="canvasWrapper">
+                        <canvas id="paintCanvas" width="400" height="400"></canvas>
+                    </div>
+                </div>
+                
+                <div class="zoom-controls">
+                    <button class="zoom-btn" onclick="zoomOut()">🔍-</button>
+                    <div class="zoom-level" id="zoomLevel">100%</div>
+                    <button class="zoom-btn" onclick="zoomIn()">🔍+</button>
+                    <button class="zoom-btn" onclick="resetZoom()">Reset</button>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <div class="game-mode">
+                    <h4>🎮 Game Mode</h4>
+                    <div class="mode-buttons">
+                        <div class="mode-btn active" onclick="setGameMode('zen')" id="zenMode">🧘 Zen Mode</div>
+                        <div class="mode-btn" onclick="setGameMode('timed')" id="timedMode">⏱️ Timed</div>
+                        <div class="mode-btn" onclick="setGameMode('challenge')" id="challengeMode">🏆 Challenge</div>
+                    </div>
+                    <div class="timer" id="timer" style="display: none;">00:00</div>
+                </div>
+                
+                <div class="palette">
+                    <h3>🎨 Color Palette</h3>
+                    <div class="color-grid" id="colorPalette">
+                        <!-- Colors will be generated here -->
+                    </div>
+                </div>
+                
+                <div class="tools-panel">
+                    <h4>🛠️ Tools</h4>
+                    <div class="tools-grid">
+                        <div class="tool-btn active" onclick="setTool('brush')" id="brushTool">🖌️ Brush</div>
+                        <div class="tool-btn" onclick="setTool('bucket')" id="bucketTool">🪣 Bucket Fill</div>
+                        <div class="tool-btn" onclick="setTool('highlight')" id="highlightTool">✨ Highlight</div>
+                        <div class="tool-btn" onclick="showHint()" id="hintTool">💡 Hint</div>
+                    </div>
+                </div>
+                
+                <div class="achievements">
+                    <h4>🏆 Achievements</h4>
+                    <div id="achievementsList">
+                        <!-- Achievements will be generated here -->
+                    </div>
+                </div>
+                
+                <div class="game-buttons">
+                    <button class="btn btn-primary" onclick="generateNewArtwork()">🎨 Generate New Art</button>
+                    <button class="btn btn-secondary" onclick="toggleNumbers()">👁️ Toggle Numbers</button>
+                    <button class="btn btn-download" onclick="downloadArtwork()" id="downloadBtn" disabled>💾 Download</button>
+                    <button class="btn btn-secondary" onclick="saveProgress()">💾 Save Progress</button>
+                    <button class="btn btn-secondary" onclick="loadProgress()">📂 Load Progress</button>
+                    <button class="btn btn-danger" onclick="clearCanvas()">🗑️ Clear All</button>
+                </div>
+                
+                <div class="progress">
+                    <div>Progress: <span id="progressText">0%</span></div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="completion-animation" id="completionAnimation">
+        <div class="completion-content">
+            <div class="celebration">🎉🎨✨</div>
+            <h2>Masterpiece Complete!</h2>
+            <p>You've created an amazing abstract artwork!</p>
+            <button class="btn btn-primary" onclick="hideCompletionAnimation()" style="margin-top: 20px;">Continue</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('paintCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let currentColor = null;
+        let currentTool = 'brush';
+        let gameMode = 'zen';
+        let showNumbersMode = true;
+        let gameData = {};
+        let paintedCells = new Set();
+        let zoomLevel = 1;
+        let highlightedCells = new Set();
+        let achievements = [];
+        let gameTimer = 0;
+        let timerInterval = null;
+        let hintsUsed = 0;
+        
+        // Enhanced color palettes
+        const colorPalettes = {
+            normal: [
+                { num: 1, color: '#FF6B6B', name: 'Coral Red' },
+                { num: 2, color: '#4ECDC4', name: 'Turquoise' },
+                { num: 3, color: '#45B7D1', name: 'Sky Blue' },
+                { num: 4, color: '#96CEB4', name: 'Mint Green' },
+                { num: 5, color: '#FFEAA7', name: 'Sunshine' },
+                { num: 6, color: '#DDA0DD', name: 'Lavender' },
+                { num: 7, color: '#FFA07A', name: 'Peach' },
+                { num: 8, color: '#F8BBD9', name: 'Rose Pink' }
+            ],
+            colorBlind: [
+                { num: 1, color: '#E69F00', name: 'Orange' },
+                { num: 2, color: '#56B4E9', name: 'Sky Blue' },
+                { num: 3, color: '#009E73', name: 'Green' },
+                { num: 4, color: '#F0E442', name: 'Yellow' },
+                { num: 5, color: '#0072B2', name: 'Blue' },
+                { num: 6, color: '#D55E00', name: 'Red-Orange' },
+                { num: 7, color: '#CC79A7', name: 'Pink' },
+                { num: 8, color: '#000000', name: 'Black' }
+            ]
+        };
+        
+        let colors = colorPalettes.normal;
+        
+        // Achievement definitions
+        const achievementDefinitions = [
+            { id: 'first_cell', name: '🎨 First Stroke', desc: 'Paint your first cell', unlocked: false },
+            { id: 'quarter_done', name: '🌟 Quarter Master', desc: 'Complete 25% of artwork', unlocked: false },
+            { id: 'half_done', name: '⭐ Half Way Hero', desc: 'Complete 50% of artwork', unlocked: false },
+            { id: 'speed_painter', name: '⚡ Speed Painter', desc: 'Complete artwork in under 5 minutes', unlocked: false },
+            { id: 'perfectionist', name: '💎 Perfectionist', desc: 'Complete without using hints', unlocked: false },
+            { id: 'zen_master', name: '🧘 Zen Master', desc: 'Complete 5 artworks in zen mode', unlocked: false }
+        ];
+        
+        // Sound effects using Web Audio API
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(frequency, duration, type = 'sine') {
+            if (!document.getElementById('soundEffects').checked) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+            oscillator.type = type;
+            
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        function updateCanvasSize() {
+            const sizeSelect = document.getElementById('canvasSize');
+            const sizes = {
+                small: 300,
+                medium: 400,
+                large: 500,
+                xlarge: 600
+            };
+            
+            const newSize = sizes[sizeSelect.value];
+            canvas.width = newSize;
+            canvas.height = newSize;
+            applyZoom();
+        }
+        
+        function applyZoom() {
+            canvas.style.transform = `scale(${zoomLevel})`;
+            canvas.style.transformOrigin = '0 0';
+            
+            const wrapper = document.getElementById('canvasWrapper');
+            wrapper.style.width = `${canvas.width * zoomLevel}px`;
+            wrapper.style.height = `${canvas.height * zoomLevel}px`;
+            
+            document.getElementById('zoomLevel').textContent = `${Math.round(zoomLevel * 100)}%`;
+        }
+        
+        function zoomIn() {
+            zoomLevel = Math.min(zoomLevel + 0.25, 3);
+            applyZoom();
+        }
+        
+        function zoomOut() {
+            zoomLevel = Math.max(zoomLevel - 0.25, 0.5);
+            applyZoom();
+        }
+        
+        function resetZoom() {
+            zoomLevel = 1;
+            applyZoom();
+        }
+        
+        function setTool(tool) {
+            currentTool = tool;
+            document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tool + 'Tool').classList.add('active');
+            
+            // Clear highlights when switching tools
+            if (tool !== 'highlight') {
+                highlightedCells.clear();
+                drawCanvas();
+            }
+        }
+        
+        function setGameMode(mode) {
+            gameMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(mode + 'Mode').classList.add('active');
+            
+            const timerEl = document.getElementById('timer');
+            if (mode === 'timed' || mode === 'challenge') {
+                timerEl.style.display = 'block';
+                startTimer();
+            } else {
+                timerEl.style.display = 'none';
+                stopTimer();
+            }
+        }
+        
+        function startTimer() {
+            gameTimer = 0;
+            timerInterval = setInterval(() => {
+                gameTimer++;
+                const minutes = Math.floor(gameTimer / 60);
+                const seconds = gameTimer % 60;
+                document.getElementById('timer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+        
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+        
+        function initializePalette() {
+            const colorBlindMode = document.getElementById('colorBlindMode').checked;
+            colors = colorBlindMode ? colorPalettes.colorBlind : colorPalettes.normal;
+            
+            const palette = document.getElementById('colorPalette');
+            palette.innerHTML = '';
+            
+            colors.forEach(colorData => {
+                const btn = document.createElement('div');
+                btn.className = 'color-btn';
+                btn.style.backgroundColor = colorData.color;
+                btn.textContent = colorData.num;
+                btn.onclick = () => selectColor(colorData);
+                btn.title = `${colorData.num} - ${colorData.name}`;
+                palette.appendChild(btn);
+            });
+        }
+        
+        function selectColor(colorData) {
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            event.target.classList.add('selected');
+            currentColor = colorData;
+            playSound(440 + colorData.num * 50, 0.1);
+        }
+        
+        function generateAbstractPattern(style, gridSize) {
+            const cells = [];
+            const centerX = gridSize / 2;
+            const centerY = gridSize / 2;
+            
+            for (let row = 0; row < gridSize; row++) {
+                cells[row] = [];
+                for (let col = 0; col < gridSize; col++) {
+                    let colorNum = 0;
+                    
+                    switch (style) {
+                        case 'geometric':
+                            const quadrant = Math.floor((row / gridSize) * 2) * 2 + Math.floor((col / gridSize) * 2);
+                            const triangleZone = (row + col) % 4;
+                            colorNum = ((quadrant + triangleZone) % 7) + 1;
+                            break;
+                            
+                        case 'organic':
+                            const waveX = Math.sin((col / gridSize) * Math.PI * 3) * 0.3;
+                            const waveY = Math.cos((row / gridSize) * Math.PI * 2) * 0.3;
+                            const combined = waveX + waveY + Math.sin((row + col) / gridSize * Math.PI) * 0.2;
+                            colorNum = Math.floor((combined + 1) * 4) + 1;
+                            break;
+                            
+                        case 'waves':
+                            const wavePattern = Math.sin((row + col) / gridSize * Math.PI * 4) * 
+                                              Math.cos(row / gridSize * Math.PI * 2);
+                            colorNum = Math.floor((wavePattern + 1) * 4) + 1;
+                            break;
+                            
+                        case 'spiral':
+                            const dx = col - centerX;
+                            const dy = row - centerY;
+                            const angle = Math.atan2(dy, dx);
+                            const distance = Math.sqrt(dx * dx + dy * dy);
+                            const spiral = (angle + distance * 0.3) % (Math.PI * 2);
+                            colorNum = Math.floor((spiral / (Math.PI * 2)) * 8) + 1;
+                            break;
+                            
+                        case 'mandala':
+                            const distFromCenter = Math.sqrt((col - centerX) ** 2 + (row - centerY) ** 2);
+                            const angleFromCenter = Math.atan2(row - centerY, col - centerX);
+                            const symmetryAngle = (angleFromCenter + Math.PI) % (Math.PI / 4);
+                            const layer = Math.floor(distFromCenter / (gridSize / 8));
+                            colorNum = ((layer + Math.floor(symmetryAngle * 8)) % 8) + 1;
+                            break;
+                            
+                        case 'noise':
+                            const noiseValue = Math.sin(row * 12.9898 + col * 78.233) * 43758.5453;
+                            colorNum = Math.floor((noiseValue - Math.floor(noiseValue)) * 8) + 1;
+                            break;
+                    }
+                    
+                    colorNum = Math.max(1, Math.min(8, colorNum));
+                    
+                    cells[row][col] = {
+                        colorNum,
+                        painted: false,
+                        x: col * (canvas.width / gridSize),
+                        y: row * (canvas.height / gridSize),
+                        section: Math.floor(row / (gridSize / 4)) * 4 + Math.floor(col / (gridSize / 4))
+                    };
+                }
+            }
+            
+            return cells;
+        }
+        
+        function generateNewArtwork() {
+            updateCanvasSize();
+            initializePalette();
+            
+            const complexitySelect = document.getElementById('gridComplexity');
+            const styleSelect = document.getElementById('artStyle');
+            
+            const gridSizes = {
+                simple: 12,
+                easy: 15,
+                medium: 18,
+                hard: 22,
+                complex: 25,
+                expert: 30
+            };
+            
+            const gridSize = gridSizes[complexitySelect.value];
+            const cellSize = canvas.width / gridSize;
+            const style = styleSelect.value;
+            
+            gameData = {
+                gridSize,
+                cellSize,
+                cells: generateAbstractPattern(style, gridSize),
+                style,
+                sectionsCompleted: new Set()
+            };
+            
+            paintedCells.clear();
+            highlightedCells.clear();
+            hintsUsed = 0;
+            resetAchievements();
+            drawCanvas();
+            updateProgress();
+            
+            document.getElementById('downloadBtn').disabled = false;
+            
+            if (gameMode === 'timed' || gameMode === 'challenge') {
+                startTimer();
+            }
+            
+            autoSaveProgress();
+        }
+        
+        function drawCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const { gridSize, cellSize, cells } = gameData;
+            const highContrast = document.getElementById('highContrast').checked;
+            
+            for (let row = 0; row < gridSize; row++) {
+                for (let col = 0; col < gridSize; col++) {
+                    const cell = cells[row][col];
+                    const x = cell.x;
+                    const y = cell.y;
+                    const cellId = `${row}-${col}`;
+                    
+                    // Draw cell background
+                    if (cell.painted) {
+                        const color = colors.find(c => c.num === cell.colorNum);
+                        ctx.fillStyle = color ? color.color : '#FFFFFF';
+                    } else {
+                        ctx.fillStyle = '#FFFFFF';
+                    }
+                    
+                    // Highlight cells if using highlight tool
+                    if (highlightedCells.has(cellId)) {
+                        ctx.fillStyle = 'rgba(255, 215, 0, 0.6)';
+                    }
+                    
+                    ctx.fillRect(x, y, cellSize, cellSize);
+                    
+                    // Draw border
+                    ctx.strokeStyle = '#CCCCCC';
+                    ctx.lineWidth = 0.5;
+                    ctx.strokeRect(x, y, cellSize, cellSize);
+                    
+                    // Draw number if not painted or if showing numbers
+                    if ((!cell.painted || showNumbersMode) && cell.colorNum > 0) {
+                        const fontSize = Math.max(8, cellSize * 0.5);
+                        ctx.font = `bold ${fontSize}px Arial`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        
+                        if (highContrast) {
+                            // White outline for better contrast
+                            ctx.strokeStyle = 'white';
+                            ctx.lineWidth = 3;
+                            ctx.strokeText(
+                                cell.colorNum.toString(),
+                                x + cellSize / 2,
+                                y + cellSize / 2
+                            );
+                        }
+                        
+                        ctx.fillStyle = cell.painted ? 'rgba(0,0,0,0.4)' : (highContrast ? '#000000' : '#333333');
+                        ctx.fillText(
+                            cell.colorNum.toString(),
+                            x + cellSize / 2,
+                            y + cellSize / 2
+                        );
+                    }
+                }
+            }
+        }
+        
+        function handleCanvasClick(event) {
+            if (!currentColor || !gameData.cells) {
+                playSound(200, 0.2);
+                alert('Please select a color first!');
+                return;
+            }
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / zoomLevel;
+            const y = (event.clientY - rect.top) / zoomLevel;
+            
+            const { gridSize, cellSize, cells } = gameData;
+            const col = Math.floor(x / cellSize);
+            const row = Math.floor(y / cellSize);
+            
+            if (row >= 0 && row < gridSize && col >= 0 && col < gridSize) {
+                const cell = cells[row][col];
+                
+                if (currentTool === 'brush') {
+                    handleBrushTool(row, col, cell);
+                } else if (currentTool === 'bucket') {
+                    handleBucketTool(row, col, cell);
+                } else if (currentTool === 'highlight') {
+                    handleHighlightTool(row, col, cell);
+                }
+            }
+        }
+        
+        function handleBrushTool(row, col, cell) {
+            if (cell.colorNum === currentColor.num && !cell.painted) {
+                cell.painted = true;
+                const cellId = `${row}-${col}`;
+                paintedCells.add(cellId);
+                
+                playSound(440 + currentColor.num * 50, 0.1);
+                checkSectionCompletion(cell.section);
+                drawCanvas();
+                updateProgress();
+                checkAchievements();
+                autoSaveProgress();
+                
+                if (isCompleted()) {
+                    setTimeout(showCompletionAnimation, 500);
+                }
+            } else if (cell.colorNum !== currentColor.num && cell.colorNum > 0) {
+                playSound(200, 0.2);
+                const expectedColor = colors.find(c => c.num === cell.colorNum);
+                alert(`This area needs color ${cell.colorNum} (${expectedColor.name})`);
+            }
+        }
+        
+        function handleBucketTool(row, col, cell) {
+            if (cell.colorNum === currentColor.num && !cell.painted) {
+                const connectedCells = findConnectedCells(row, col, cell.colorNum);
+                connectedCells.forEach(cellCoord => {
+                    const [r, c] = cellCoord.split('-').map(Number);
+                    gameData.cells[r][c].painted = true;
+                    paintedCells.add(cellCoord);
+                });
+                
+                playSound(523, 0.3); // Higher pitch for bucket fill
+                
+                // Check all affected sections
+                const affectedSections = new Set();
+                connectedCells.forEach(cellCoord => {
+                    const [r, c] = cellCoord.split('-').map(Number);
+                    affectedSections.add(gameData.cells[r][c].section);
+                });
+                
+                affectedSections.forEach(section => checkSectionCompletion(section));
+                drawCanvas();
+                updateProgress();
+                checkAchievements();
+                autoSaveProgress();
+                
+                if (isCompleted()) {
+                    setTimeout(showCompletionAnimation, 500);
+                }
+            } else if (cell.colorNum !== currentColor.num && cell.colorNum > 0) {
+                playSound(200, 0.2);
+                const expectedColor = colors.find(c => c.num === cell.colorNum);
+                alert(`Bucket fill: This area needs color ${cell.colorNum} (${expectedColor.name})`);
+            }
+        }
+        
+        function handleHighlightTool(row, col, cell) {
+            highlightedCells.clear();
+            
+            if (currentColor && cell.colorNum === currentColor.num) {
+                // Highlight all cells with the same color number
+                for (let r = 0; r < gameData.gridSize; r++) {
+                    for (let c = 0; c < gameData.gridSize; c++) {
+                        if (gameData.cells[r][c].colorNum === currentColor.num && !gameData.cells[r][c].painted) {
+                            highlightedCells.add(`${r}-${c}`);
+                        }
+                    }
+                }
+                playSound(660, 0.2);
+            }
+            
+            drawCanvas();
+        }
+        
+        function findConnectedCells(startRow, startCol, colorNum) {
+            const visited = new Set();
+            const connected = [];
+            const queue = [[startRow, startCol]];
+            
+            while (queue.length > 0) {
+                const [row, col] = queue.shift();
+                const cellId = `${row}-${col}`;
+                
+                if (visited.has(cellId) || 
+                    row < 0 || row >= gameData.gridSize || 
+                    col < 0 || col >= gameData.gridSize ||
+                    gameData.cells[row][col].colorNum !== colorNum ||
+                    gameData.cells[row][col].painted) {
+                    continue;
+                }
+                
+                visited.add(cellId);
+                connected.push(cellId);
+                
+                // Add adjacent cells
+                queue.push([row - 1, col], [row + 1, col], [row, col - 1], [row, col + 1]);
+            }
+            
+            return connected;
+        }
+        
+        function checkSectionCompletion(sectionId) {
+            if (gameData.sectionsCompleted.has(sectionId)) return;
+            
+            const sectionCells = gameData.cells.flat().filter(cell => cell.section === sectionId);
+            const paintedInSection = sectionCells.filter(cell => cell.painted && cell.colorNum > 0);
+            const totalInSection = sectionCells.filter(cell => cell.colorNum > 0);
+            
+            if (paintedInSection.length === totalInSection.length) {
+                gameData.sectionsCompleted.add(sectionId);
+                playSound(880, 0.5); // Higher pitch for section completion
+                
+                // Add visual effect
+                setTimeout(() => {
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'overlay';
+                    ctx.fillStyle = 'rgba(255, 215, 0, 0.3)';
+                    
+                    sectionCells.forEach(cell => {
+                        if (cell.colorNum > 0) {
+                            ctx.fillRect(cell.x, cell.y, gameData.cellSize, gameData.cellSize);
+                        }
+                    });
+                    
+                    ctx.restore();
+                    
+                    setTimeout(() => drawCanvas(), 1000);
+                }, 100);
+            }
+        }
+        
+        function showHint() {
+            if (!currentColor) {
+                alert('Please select a color first!');
+                return;
+            }
+            
+            hintsUsed++;
+            
+            // Find an unpainted cell with the current color
+            for (let row = 0; row < gameData.gridSize; row++) {
+                for (let col = 0; col < gameData.gridSize; col++) {
+                    const cell = gameData.cells[row][col];
+                    if (cell.colorNum === currentColor.num && !cell.painted) {
+                        // Highlight this cell temporarily
+                        const cellId = `${row}-${col}`;
+                        highlightedCells.clear();
+                        highlightedCells.add(cellId);
+                        drawCanvas();
+                        
+                        playSound(330, 0.3);
+                        
+                        setTimeout(() => {
+                            highlightedCells.clear();
+                            drawCanvas();
+                        }, 2000);
+                        
+                        return;
+                    }
+                }
+            }
+            
+            alert('No more cells to paint with this color!');
+        }
+        
+        function updateProgress() {
+            if (!gameData.cells) return;
+            
+            const totalCells = gameData.cells.flat().filter(cell => cell.colorNum > 0).length;
+            const paintedCount = paintedCells.size;
+            const percentage = totalCells > 0 ? Math.round((paintedCount / totalCells) * 100) : 0;
+            
+            document.getElementById('progressText').textContent = `${percentage}%`;
+            document.getElementById('progressFill').style.width = `${percentage}%`;
+        }
+        
+        function isCompleted() {
+            if (!gameData.cells) return false;
+            const totalCells = gameData.cells.flat().filter(cell => cell.colorNum > 0).length;
+            return paintedCells.size >= totalCells;
+        }
+        
+        function initializeAchievements() {
+            const achievementsList = document.getElementById('achievementsList');
+            achievementsList.innerHTML = '';
+            
+            achievementDefinitions.forEach(achievement => {
+                const div = document.createElement('div');
+                div.className = `achievement ${achievement.unlocked ? 'unlocked' : 'locked'}`;
+                div.innerHTML = `<span>${achievement.name}</span><small>${achievement.desc}</small>`;
+                div.id = `achievement-${achievement.id}`;
+                achievementsList.appendChild(div);
+                achievements.push({ ...achievement });
+            });
+        }
+        
+        function resetAchievements() {
+            achievements.forEach(achievement => {
+                achievement.unlocked = false;
+                const el = document.getElementById(`achievement-${achievement.id}`);
+                if (el) {
+                    el.className = 'achievement locked';
+                }
+            });
+        }
+        
+        function unlockAchievement(id) {
+            const achievement = achievements.find(a => a.id === id);
+            if (achievement && !achievement.unlocked) {
+                achievement.unlocked = true;
+                const el = document.getElementById(`achievement-${achievement.id}`);
+                if (el) {
+                    el.className = 'achievement unlocked';
+                    playSound(880, 0.8);
+                }
+            }
+        }
+        
+        function checkAchievements() {
+            const totalCells = gameData.cells.flat().filter(cell => cell.colorNum > 0).length;
+            const paintedCount = paintedCells.size;
+            const percentage = totalCells > 0 ? (paintedCount / totalCells) * 100 : 0;
+            
+            if (paintedCount === 1) {
+                unlockAchievement('first_cell');
+            }
+            
+            if (percentage >= 25) {
+                unlockAchievement('quarter_done');
+            }
+            
+            if (percentage >= 50) {
+                unlockAchievement('half_done');
+            }
+            
+            if (isCompleted()) {
+                if (gameTimer < 300) { // 5 minutes
+                    unlockAchievement('speed_painter');
+                }
+                
+                if (hintsUsed === 0) {
+                    unlockAchievement('perfectionist');
+                }
+            }
+        }
+        
+        function showCompletionAnimation() {
+            stopTimer();
+            document.getElementById('completionAnimation').style.display = 'flex';
+            playSound(523, 1.0); // Celebration sound
+        }
+        
+        function hideCompletionAnimation() {
+            document.getElementById('completionAnimation').style.display = 'none';
+        }
+        
+        function toggleNumbers() {
+            showNumbersMode = !showNumbersMode;
+            drawCanvas();
+        }
+        
+        function clearCanvas() {
+            if (!gameData.cells) return;
+            
+            if (confirm('Are you sure you want to clear all your progress?')) {
+                gameData.cells.flat().forEach(cell => {
+                    cell.painted = false;
+                });
+                paintedCells.clear();
+                highlightedCells.clear();
+                gameData.sectionsCompleted.clear();
+                hintsUsed = 0;
+                resetAchievements();
+                drawCanvas();
+                updateProgress();
+                autoSaveProgress();
+            }
+        }
+        
+        function downloadArtwork() {
+            if (!gameData.cells) {
+                alert('Please generate an artwork first!');
+                return;
+            }
+            
+            const tempShowNumbers = showNumbersMode;
+            showNumbersMode = false;
+            highlightedCells.clear();
+            drawCanvas();
+            
+            const artworkName = document.getElementById('artworkName').value || 'Abstract_Creation';
+            const link = document.createElement('a');
+            link.download = `${artworkName.replace(/[^a-z0-9]/gi, '_')}_${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png', 1.0);
+            link.click();
+            
+            showNumbersMode = tempShowNumbers;
+            drawCanvas();
+            
+            playSound(440, 0.5);
+        }
+        
+        function autoSaveProgress() {
+            if (!document.getElementById('autoSave').checked || !gameData.cells) return;
+            
+            const saveData = {
+                gameData,
+                paintedCells: Array.from(paintedCells),
+                achievements,
+                timestamp: Date.now()
+            };
+            
+            // Store in memory (since localStorage isn't available)
+            window.gameProgress = saveData;
+        }
+        
+        function saveProgress() {
+            if (!gameData.cells) {
+                alert('No artwork to save!');
+                return;
+            }
+            
+            const saveData = {
+                gameData,
+                paintedCells: Array.from(paintedCells),
+                achievements,
+                timestamp: Date.now()
+            };
+            
+            const dataStr = JSON.stringify(saveData);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `paint_progress_${Date.now()}.json`;
+            link.click();
+            
+            playSound(523, 0.3);
+        }
+        
+        function loadProgress() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const saveData = JSON.parse(e.target.result);
+                        
+                        gameData = saveData.gameData;
+                        paintedCells = new Set(saveData.paintedCells);
+                        achievements = saveData.achievements || [];
+                        
+                        // Update canvas size and redraw
+                        canvas.width = gameData.cells[0][0].x * gameData.gridSize + gameData.cellSize;
+                        canvas.height = gameData.cells[0][0].y * gameData.gridSize + gameData.cellSize;
+                        
+                        drawCanvas();
+                        updateProgress();
+                        initializeAchievements();
+                        
+                        // Update achievement display
+                        achievements.forEach(achievement => {
+                            if (achievement.unlocked) {
+                                const el = document.getElementById(`achievement-${achievement.id}`);
+                                if (el) el.className = 'achievement unlocked';
+                            }
+                        });
+                        
+                        document.getElementById('downloadBtn').disabled = false;
+                        playSound(660, 0.5);
+                        alert('Progress loaded successfully!');
+                        
+                    } catch (error) {
+                        alert('Error loading progress file!');
+                        playSound(200, 0.5);
+                    }
+                };
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+        
+        // Event listeners
+        canvas.addEventListener('click', handleCanvasClick);
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (event) => {
+            if (event.ctrlKey || event.metaKey) {
+                switch (event.key) {
+                    case 's':
+                        event.preventDefault();
+                        saveProgress();
+                        break;
+                    case 'o':
+                        event.preventDefault();
+                        loadProgress();
+                        break;
+                    case '+':
+                    case '=':
+                        event.preventDefault();
+                        zoomIn();
+                        break;
+                    case '-':
+                        event.preventDefault();
+                        zoomOut();
+                        break;
+                    case '0':
+                        event.preventDefault();
+                        resetZoom();
+                        break;
+                }
+            }
+            
+            // Number keys for color selection
+            if (event.key >= '1' && event.key <= '8') {
+                const colorNum = parseInt(event.key);
+                const color = colors.find(c => c.num === colorNum);
+                if (color) selectColor(color);
+            }
+            
+            // Tool shortcuts
+            switch (event.key.toLowerCase()) {
+                case 'b':
+                    setTool('brush');
+                    break;
+                case 'f':
+                    setTool('bucket');
+                    break;
+                case 'h':
+                    setTool('highlight');
+                    break;
+                case ' ':
+                    event.preventDefault();
+                    showHint();
+                    break;
+            }
+        });
+        
+        // Initialize game
+        initializePalette();
+        initializeAchievements();
+        generateNewArtwork();
+        
+        // Accessibility updates
+        document.getElementById('colorBlindMode').addEventListener('change', initializePalette);
+        document.getElementById('highContrast').addEventListener('change', drawCanvas);
+    </script>
+</body>
+</html>
